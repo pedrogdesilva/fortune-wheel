@@ -16,6 +16,7 @@
 
 body {
     min-height: 100vh;
+    min-height: 100svh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -23,31 +24,34 @@ body {
     background: linear-gradient(135deg, #ffe0ec, #ffb6cc, #ffd6e5);
     overflow-x: hidden;
     color: #a52c59;
+    padding: 20px 0;
 }
 
 .container {
     text-align: center;
-    padding: 25px 15px;
+    padding: 30px 15px;
     width: 100%;
-    max-width: 550px;
+    max-width: 700px;
     z-index: 2;
 }
 
 h1 {
-    font-size: 2.4rem;
+    font-size: 2.6rem;
     margin-bottom: 10px;
 }
 
 .subtitle {
-    font-size: 1.05rem;
-    margin-bottom: 30px;
+    font-size: 1.1rem;
+    margin-bottom: 35px;
     color: #a04467;
 }
 
+/* WHEEL */
+
 .wheel-container {
     position: relative;
-    width: min(370px, 85vw);
-    height: min(370px, 85vw);
+    width: min(500px, calc(100vw - 32px));
+    aspect-ratio: 1 / 1;
     margin: 0 auto 30px;
 }
 
@@ -59,26 +63,29 @@ h1 {
     z-index: 5;
     width: 0;
     height: 0;
-    border-left: 20px solid transparent;
-    border-right: 20px solid transparent;
-    border-top: 40px solid #a52c59;
+    border-left: 24px solid transparent;
+    border-right: 24px solid transparent;
+    border-top: 45px solid #a52c59;
     filter: drop-shadow(0 3px 3px #0003);
 }
 
 canvas {
+    display: block;
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    box-shadow: 0 8px 25px #a52c5940;
+    box-shadow: 0 10px 35px #a52c5940;
 }
+
+/* BUTTON */
 
 button {
     border: none;
-    padding: 15px 40px;
+    padding: 17px 45px;
     border-radius: 50px;
     background: #d83f78;
     color: white;
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     font-weight: bold;
     cursor: pointer;
     box-shadow: 0 5px 15px #a52c5940;
@@ -95,9 +102,11 @@ button:disabled {
     cursor: not-allowed;
 }
 
+/* RESULT */
+
 .result {
     margin-top: 25px;
-    min-height: 100px;
+    min-height: 110px;
     font-size: 1.2rem;
     font-weight: bold;
     line-height: 1.5;
@@ -105,11 +114,11 @@ button:disabled {
 
 .footer {
     margin-top: 20px;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     color: #a04467;
 }
 
-/* Floating hearts */
+/* FLOATING HEARTS */
 
 .heart {
     position: fixed;
@@ -127,33 +136,33 @@ button:disabled {
     }
 }
 
-/* Winner animation */
+/* WINNER ANIMATION */
 
 .winner-card {
     display: inline-block;
     background: white;
     border: 3px solid #ff85a7;
     border-radius: 25px;
-    padding: 22px 25px;
+    padding: 25px 35px;
     margin-top: 5px;
     box-shadow: 0 8px 30px #a52c5930;
     animation: winnerPop 0.8s cubic-bezier(.17,.89,.32,1.49);
 }
 
 .winner-card h2 {
-    font-size: 1.3rem;
+    font-size: 1.4rem;
     color: #d83f78;
     margin-bottom: 12px;
 }
 
 .winner-card .prize {
-    font-size: 1.8rem;
+    font-size: 2rem;
     color: #a52c59;
     font-weight: bold;
 }
 
 .winner-card .love {
-    font-size: 2rem;
+    font-size: 2.5rem;
     margin-top: 12px;
     animation: heartbeat 0.8s infinite;
 }
@@ -173,11 +182,15 @@ button:disabled {
 }
 
 @keyframes heartbeat {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.3); }
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.3);
+    }
 }
 
-/* Confetti */
+/* CONFETTI */
 
 .confetti {
     position: fixed;
@@ -196,6 +209,93 @@ button:disabled {
     }
 }
 
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+
+    body {
+        align-items: flex-start;
+        padding: 20px 0 35px;
+    }
+
+    .container {
+        width: 100%;
+        padding: 15px 12px;
+    }
+
+    h1 {
+        font-size: clamp(1.6rem, 7vw, 2rem);
+        margin-bottom: 8px;
+    }
+
+    .subtitle {
+        font-size: 0.9rem;
+        margin-bottom: 25px;
+    }
+
+    .wheel-container {
+        width: min(90vw, 430px, calc(100svh - 330px));
+        margin-bottom: 25px;
+    }
+
+    .pointer {
+        border-left: 18px solid transparent;
+        border-right: 18px solid transparent;
+        border-top: 35px solid #a52c59;
+    }
+
+    button {
+        font-size: 1rem;
+        padding: 15px 28px;
+        max-width: 95%;
+    }
+
+    .result {
+        font-size: 1rem;
+        min-height: 100px;
+        margin-top: 20px;
+    }
+
+    .winner-card {
+        padding: 18px 15px;
+        max-width: 100%;
+    }
+
+    .winner-card h2 {
+        font-size: 1.1rem;
+    }
+
+    .winner-card .prize {
+        font-size: 1.5rem;
+    }
+
+    .winner-card .love {
+        font-size: 2rem;
+    }
+
+    .footer {
+        font-size: 0.8rem;
+    }
+}
+
+/* VERY SMALL PHONES */
+
+@media (max-width: 360px) {
+    .wheel-container {
+        width: 88vw;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    .pointer {
+        border-left-width: 15px;
+        border-right-width: 15px;
+        border-top-width: 30px;
+    }
+}
+
 </style>
 </head>
 
@@ -211,7 +311,7 @@ button:disabled {
 
     <div class="wheel-container">
         <div class="pointer"></div>
-        <canvas id="wheel" width="700" height="700"></canvas>
+        <canvas id="wheel" width="1000" height="1000"></canvas>
     </div>
 
     <button id="spinBtn" onclick="spinWheel()">
@@ -259,12 +359,12 @@ const colors = [
     "#ffb3c9"
 ];
 
-const center = 350;
-const radius = 325;
-const slice = (Math.PI * 2) / options.length;
+const center = 500;
+const radius = 465;
 const TAU = Math.PI * 2;
+const slice = TAU / options.length;
 
-// O destino já está escolhido ❤️
+// Date com Gui is the destiny ❤️
 const winningIndex = 6;
 
 let rotation = 0;
@@ -272,7 +372,7 @@ let spinning = false;
 
 function drawWheel() {
 
-    ctx.clearRect(0, 0, 700, 700);
+    ctx.clearRect(0, 0, 1000, 1000);
 
     options.forEach((option, i) => {
 
@@ -295,7 +395,7 @@ function drawWheel() {
         ctx.fill();
 
         ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 5;
+        ctx.lineWidth = 6;
         ctx.stroke();
 
         ctx.save();
@@ -306,32 +406,34 @@ function drawWheel() {
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
         ctx.fillStyle = "#8c244c";
-        ctx.font = "bold 17px Segoe UI";
+        ctx.font = "bold 23px Segoe UI";
 
-        ctx.fillText(option, radius - 18, 0, 270);
+        ctx.fillText(option, radius - 22, 0, 390);
 
         ctx.restore();
     });
 
-    // Centro da roda
+    // Center of the wheel
 
     ctx.beginPath();
-    ctx.arc(center, center, 42, 0, TAU);
+    ctx.arc(center, center, 55, 0, TAU);
 
     ctx.fillStyle = "#ffffff";
     ctx.fill();
 
     ctx.strokeStyle = "#d83f78";
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 6;
     ctx.stroke();
 
-    ctx.font = "35px Arial";
+    ctx.font = "45px Arial";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("❤️", center, center);
 }
 
 drawWheel();
+
+// SPIN THE WHEEL
 
 function spinWheel() {
 
@@ -348,7 +450,7 @@ function spinWheel() {
 
     const startRotation = rotation;
 
-    // Alinhar sempre a fatia "Date com Gui" com a seta
+    // Always align Date com Gui with the pointer at the top
 
     const targetAngle =
         -Math.PI / 2 - (winningIndex + 0.5) * slice;
@@ -356,7 +458,7 @@ function spinWheel() {
     const remainingAngle =
         ((targetAngle - startRotation) % TAU + TAU) % TAU;
 
-    // Pelo menos 7 voltas completas
+    // Seven full turns plus final alignment
 
     const extraRotation = TAU * 7 + remainingAngle;
 
@@ -370,7 +472,7 @@ function spinWheel() {
             1
         );
 
-        // Desaceleração suave
+        // Smooth slowing down animation
 
         const eased = 1 - Math.pow(1 - progress, 4);
 
@@ -384,16 +486,12 @@ function spinWheel() {
 
         } else {
 
-            // A roda termina sempre no prémio escolhido
-
             rotation = startRotation + extraRotation;
 
             drawWheel();
 
             spinning = false;
             button.disabled = false;
-
-            // Pequena pausa antes da revelação
 
             setTimeout(() => {
 
@@ -408,7 +506,7 @@ function spinWheel() {
     requestAnimationFrame(animate);
 }
 
-// Mostrar o resultado com animação
+// WINNER CELEBRATION
 
 function showWinner() {
 
@@ -428,13 +526,10 @@ function showWinner() {
         </div>
     `;
 
-    // Confettis de celebração
-
     createConfetti();
-
 }
 
-// Criar confettis
+// CONFETTI ANIMATION
 
 function createConfetti() {
 
@@ -447,7 +542,7 @@ function createConfetti() {
         "#ffd700"
     ];
 
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < 120; i++) {
 
         const confetti = document.createElement("div");
 
@@ -466,9 +561,6 @@ function createConfetti() {
         confetti.style.animationDuration =
             (2 + Math.random() * 2) + "s";
 
-        confetti.style.transform =
-            `rotate(${Math.random() * 360}deg)`;
-
         document.body.appendChild(confetti);
 
         setTimeout(() => {
@@ -477,7 +569,7 @@ function createConfetti() {
     }
 }
 
-// Corações flutuantes
+// FLOATING HEARTS
 
 function createHeart() {
 
