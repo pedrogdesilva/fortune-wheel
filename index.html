@@ -3,7 +3,8 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffe0ec">
 
 <title>A Roda do Destino ❤️</title>
 
@@ -14,14 +15,25 @@
     box-sizing: border-box;
 }
 
+html {
+    min-height: 100%;
+    -webkit-text-size-adjust: 100%;
+}
+
 body {
     min-height: 100vh;
     min-height: 100svh;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: 'Segoe UI', sans-serif;
-    background: linear-gradient(135deg, #ffe0ec, #ffb6cc, #ffd6e5);
+    font-family: -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", sans-serif;
+    background: linear-gradient(
+        135deg,
+        #ffe0ec,
+        #ffb6cc,
+        #ffd6e5
+    );
     overflow-x: hidden;
     color: #a52c59;
     padding: 20px 0;
@@ -32,6 +44,7 @@ body {
     padding: 30px 15px;
     width: 100%;
     max-width: 700px;
+    position: relative;
     z-index: 2;
 }
 
@@ -67,6 +80,7 @@ h1 {
     border-right: 24px solid transparent;
     border-top: 45px solid #a52c59;
     filter: drop-shadow(0 3px 3px #0003);
+    pointer-events: none;
 }
 
 canvas {
@@ -89,12 +103,17 @@ button {
     font-weight: bold;
     cursor: pointer;
     box-shadow: 0 5px 15px #a52c5940;
-    transition: 0.3s;
+    transition: background 0.3s, transform 0.3s;
+    -webkit-appearance: none;
+    touch-action: manipulation;
 }
 
 button:hover {
-    transform: scale(1.06);
     background: #b92c62;
+}
+
+button:active {
+    transform: scale(0.97);
 }
 
 button:disabled {
@@ -145,6 +164,7 @@ button:disabled {
     border-radius: 25px;
     padding: 25px 35px;
     margin-top: 5px;
+    max-width: 100%;
     box-shadow: 0 8px 30px #a52c5930;
     animation: winnerPop 0.8s cubic-bezier(.17,.89,.32,1.49);
 }
@@ -159,6 +179,7 @@ button:disabled {
     font-size: 2rem;
     color: #a52c59;
     font-weight: bold;
+    overflow-wrap: anywhere;
 }
 
 .winner-card .love {
@@ -173,7 +194,7 @@ button:disabled {
         opacity: 0;
     }
     70% {
-        transform: scale(1.15) rotate(4deg);
+        transform: scale(1.08) rotate(4deg);
     }
     100% {
         transform: scale(1) rotate(0);
@@ -209,13 +230,13 @@ button:disabled {
     }
 }
 
-/* MOBILE RESPONSIVENESS */
+/* MOBILE */
 
 @media (max-width: 600px) {
-
     body {
         align-items: flex-start;
-        padding: 20px 0 35px;
+        padding: max(20px, env(safe-area-inset-top)) 0
+                 max(35px, env(safe-area-inset-bottom));
     }
 
     .container {
@@ -234,14 +255,14 @@ button:disabled {
     }
 
     .wheel-container {
-        width: min(90vw, 430px, calc(100svh - 330px));
+        width: min(90vw, 430px);
         margin-bottom: 25px;
     }
 
     .pointer {
-        border-left: 18px solid transparent;
-        border-right: 18px solid transparent;
-        border-top: 35px solid #a52c59;
+        border-left-width: 18px;
+        border-right-width: 18px;
+        border-top-width: 35px;
     }
 
     button {
@@ -258,7 +279,6 @@ button:disabled {
 
     .winner-card {
         padding: 18px 15px;
-        max-width: 100%;
     }
 
     .winner-card h2 {
@@ -278,8 +298,6 @@ button:disabled {
     }
 }
 
-/* VERY SMALL PHONES */
-
 @media (max-width: 360px) {
     .wheel-container {
         width: 88vw;
@@ -296,6 +314,14 @@ button:disabled {
     }
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .heart,
+    .confetti,
+    .winner-card,
+    .winner-card .love {
+        animation: none !important;
+    }
+}
 </style>
 </head>
 
@@ -311,14 +337,16 @@ button:disabled {
 
     <div class="wheel-container">
         <div class="pointer"></div>
-        <canvas id="wheel" width="1000" height="1000"></canvas>
+        <canvas id="wheel" width="1000" height="1000">
+            A roda do destino.
+        </canvas>
     </div>
 
     <button id="spinBtn" onclick="spinWheel()">
         GIRAR A RODA 💕
     </button>
 
-    <div class="result" id="result">
+    <div class="result" id="result" aria-live="polite">
         O que será que vai sair? 🥰
     </div>
 
@@ -329,9 +357,9 @@ button:disabled {
 </div>
 
 <script>
+"use strict";
 
-const canvas = document.getElementById("wheel");
-const ctx = canvas.getContext("2d");
+/* OPTIONS */
 
 const options = [
     "1 pá de presunto 🥓",
@@ -340,7 +368,7 @@ const options = [
     "1 caixa de cogumelo do tempo 🍄",
     "Visita à Quinta do João Baião 🐴",
     "Maratona Hannah Montana 🍿",
-    "Date com Gui ❤️",
+    "Lanche com Gui ❤️",
     "Dar comida aos patos 🦆",
     "Bilhete para Luana do Bem 🎟️",
     "Serenata por Chico da Tina 🎤"
@@ -359,24 +387,63 @@ const colors = [
     "#ffb3c9"
 ];
 
+/* WHEEL SETUP */
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+
 const center = 500;
 const radius = 465;
 const TAU = Math.PI * 2;
 const slice = TAU / options.length;
 
-// Date com Gui is the destiny ❤️
 const winningIndex = 6;
 
 let rotation = 0;
 let spinning = false;
 
-function drawWheel() {
+/* TEXT WRAPPING
+   Prevents long labels from being squeezed into one line.
+*/
 
+function wrapText(text, maxWidth, font) {
+    ctx.font = font;
+
+    const words = text.split(" ");
+    const lines = [];
+    let line = "";
+
+    for (const word of words) {
+        const testLine = line ? line + " " + word : word;
+
+        if (
+            line &&
+            ctx.measureText(testLine).width > maxWidth
+        ) {
+            lines.push(line);
+            line = word;
+        } else {
+            line = testLine;
+        }
+    }
+
+    if (line) {
+        lines.push(line);
+    }
+
+    return lines;
+}
+
+/* DRAW WHEEL */
+
+function drawWheel() {
     ctx.clearRect(0, 0, 1000, 1000);
 
     options.forEach((option, i) => {
-
         const start = rotation + i * slice;
+        const middle = start + slice / 2;
+
+        // Draw segment
 
         ctx.beginPath();
         ctx.moveTo(center, center);
@@ -398,22 +465,66 @@ function drawWheel() {
         ctx.lineWidth = 6;
         ctx.stroke();
 
+        // Position text inside the segment
+
+        const labelRadius = 315;
+
+        const x = center + Math.cos(middle) * labelRadius;
+        const y = center + Math.sin(middle) * labelRadius;
+
         ctx.save();
 
-        ctx.translate(center, center);
-        ctx.rotate(start + slice / 2);
+        ctx.translate(x, y);
 
-        ctx.textAlign = "right";
+        // Align labels along the segment's arc
+
+        let textAngle = middle + Math.PI / 2;
+
+        // Keep text upright on the bottom half
+
+        const normalizedAngle =
+            ((middle % TAU) + TAU) % TAU;
+
+        if (
+            normalizedAngle > Math.PI / 2 &&
+            normalizedAngle < Math.PI * 1.5
+        ) {
+            textAngle += Math.PI;
+        }
+
+        ctx.rotate(textAngle);
+
+        ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillStyle = "#8c244c";
-        ctx.font = "bold 23px Segoe UI";
 
-        ctx.fillText(option, radius - 22, 0, 390);
+        // Responsive font sizing
+
+        const fontSize = 21;
+        const font = `bold ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+
+        // Wrap instead of shrinking the entire text
+
+        const lines = wrapText(option, 168, font);
+
+        ctx.font = font;
+
+        const lineHeight = 27;
+        const totalHeight = lines.length * lineHeight;
+
+        lines.forEach((line, index) => {
+            const offset =
+                index * lineHeight -
+                totalHeight / 2 +
+                lineHeight / 2;
+
+            ctx.fillText(line, 0, offset, 168);
+        });
 
         ctx.restore();
     });
 
-    // Center of the wheel
+    // Center circle
 
     ctx.beginPath();
     ctx.arc(center, center, 55, 0, TAU);
@@ -425,7 +536,7 @@ function drawWheel() {
     ctx.lineWidth = 6;
     ctx.stroke();
 
-    ctx.font = "45px Arial";
+    ctx.font = '45px -apple-system, BlinkMacSystemFont, sans-serif';
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("❤️", center, center);
@@ -433,10 +544,9 @@ function drawWheel() {
 
 drawWheel();
 
-// SPIN THE WHEEL
+/* SPIN THE WHEEL */
 
 function spinWheel() {
-
     if (spinning) return;
 
     spinning = true;
@@ -446,11 +556,11 @@ function spinWheel() {
 
     button.disabled = true;
 
-    result.innerHTML = "A decidir o teu destino... 💗";
+    result.textContent = "A decidir o teu destino... 💗";
 
     const startRotation = rotation;
 
-    // Always align Date com Gui with the pointer at the top
+    // Always align Lanche com Gui with the pointer
 
     const targetAngle =
         -Math.PI / 2 - (winningIndex + 0.5) * slice;
@@ -466,13 +576,12 @@ function spinWheel() {
     const startTime = performance.now();
 
     function animate(now) {
-
         const progress = Math.min(
             (now - startTime) / duration,
             1
         );
 
-        // Smooth slowing down animation
+        // Smooth slowing animation
 
         const eased = 1 - Math.pow(1 - progress, 4);
 
@@ -481,11 +590,8 @@ function spinWheel() {
         drawWheel();
 
         if (progress < 1) {
-
             requestAnimationFrame(animate);
-
         } else {
-
             rotation = startRotation + extraRotation;
 
             drawWheel();
@@ -494,11 +600,8 @@ function spinWheel() {
             button.disabled = false;
 
             setTimeout(() => {
-
                 showWinner();
-
-                button.innerHTML = "GIRAR OUTRA VEZ 💕";
-
+                button.textContent = "GIRAR OUTRA VEZ 💕";
             }, 400);
         }
     }
@@ -506,10 +609,9 @@ function spinWheel() {
     requestAnimationFrame(animate);
 }
 
-// WINNER CELEBRATION
+/* WINNER CELEBRATION */
 
 function showWinner() {
-
     const result = document.getElementById("result");
 
     result.innerHTML = `
@@ -517,7 +619,7 @@ function showWinner() {
             <h2>🎉 O DESTINO DECIDIU! 🎉</h2>
 
             <div class="prize">
-                Date com Gui ❤️
+                Lanche com Gui ❤️
             </div>
 
             <div class="love">
@@ -529,10 +631,9 @@ function showWinner() {
     createConfetti();
 }
 
-// CONFETTI ANIMATION
+/* CONFETTI */
 
 function createConfetti() {
-
     const confettiColors = [
         "#ff6b91",
         "#ffc1d6",
@@ -543,12 +644,12 @@ function createConfetti() {
     ];
 
     for (let i = 0; i < 120; i++) {
-
         const confetti = document.createElement("div");
 
         confetti.className = "confetti";
 
-        confetti.style.left = Math.random() * 100 + "vw";
+        confetti.style.left =
+            Math.random() * 100 + "vw";
 
         confetti.style.backgroundColor =
             confettiColors[
@@ -569,10 +670,9 @@ function createConfetti() {
     }
 }
 
-// FLOATING HEARTS
+/* FLOATING HEARTS */
 
 function createHeart() {
-
     const heart = document.createElement("div");
 
     heart.className = "heart";
@@ -585,10 +685,11 @@ function createHeart() {
         "💘"
     ];
 
-    heart.innerHTML =
+    heart.textContent =
         hearts[Math.floor(Math.random() * hearts.length)];
 
-    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.left =
+        Math.random() * 100 + "vw";
 
     heart.style.fontSize =
         (15 + Math.random() * 25) + "px";
